@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encurtador de Links</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo .icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo p {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 8px;
+    }
+
+    label .optional {
+      opacity: 0.5;
+      font-size: 0.75rem;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper .prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: #7c6bff;
+      background: rgba(124, 107, 255, 0.1);
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .input-with-prefix input {
+      padding-left: 80px;
+    }
+
+    .main-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #7c6bff, #a855f7);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 8px;
+    }
+
+    .main-btn:hover   { opacity: 0.88; }
+    .main-btn:active  { transform: scale(0.98); }
+    .main-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-box {
+      margin-top: 24px;
+      background: rgba(124, 107, 255, 0.12);
+      border: 1px solid rgba(124, 107, 255, 0.35);
+      border-radius: 14px;
+      padding: 20px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #a78bff;
+      margin-bottom: 10px;
+    }
+
+    .result-link-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-link {
+      flex: 1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .result-link:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .error-box {
+      margin-top: 16px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #fca5a5;
+      font-size: 0.88rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+      line-height: 1.5;
+    }
+
+    .powered {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.73rem;
+      color: rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="logo">
+      <span class="icon">🔗</span>
+      <h1>Encurtador de Links</h1>
+      <p>Powered by da.gd</p>
+    </div>
+
+    <div class="form-group">
+      <label for="longUrl">URL original</label>
+      <input
+        type="url"
+        id="longUrl"
+        placeholder="Cole aqui o link longo..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="customSlug">
+        Slug personalizado
+        <span class="optional">(opcional)</span>
+      </label>
+      <div class="input-wrapper input-with-prefix">
+        <span class="prefix">da.gd/</span>
+        <input
+          type="text"
+          id="customSlug"
+          placeholder="meu-link"
+          autocomplete="off"
+          maxlength="30"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <button class="main-btn" id="shortenBtn" onclick="shortenUrl()">
+      ✂️ Encurtar Link
+    </button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-label">✅ Link encurtado com sucesso!</div>
+      <div class="result-link-row">
+        <a class="result-link" id="resultLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copiar</button>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="powered">API: da.gd · CORS nativo (access-control-allow-origin: *)</div>
+
+  </div>
+
+  <script>
+    /*
+     * API da.gd — confirmada em https://da.gd/help
+     *   Endpoint : GET https://da.gd/s
+     *   Parâmetros: ?url=URL_LONGA  &shorturl=SLUG_OPCIONAL
+     *   Retorno  : texto puro com a URL encurtada
+     *   CORS     : access-control-allow-origin: * (sem necessidade de proxy)
+     */
+
+    const DAGD_API = 'https://da.gd/s';
+
+    async function shortenUrl() {
+      const longUrl   = document.getElementById('longUrl').value.trim();
+      const slug      = document.getElementById('customSlug').value.trim();
+      const btn       = document.getElementById('shortenBtn');
+      const resultBox = document.getElementById('resultBox');
+      const errorBox  = document.getElementById('errorBox');
+
+      // Reset UI
+      resultBox.style.display = 'none';
+      errorBox.style.display  = 'none';
+
+      // Validações
+      if (!longUrl) {
+        showError('Por favor, insira uma URL.');
+        return;
+      }
+      if (!isValidUrl(longUrl)) {
+        showError('URL inválida. Certifique-se de incluir http:// ou https://');
+        return;
+      }
+      if (slug && !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+        showError('O slug aceita apenas letras, números, hífen ( - ) e underline ( _ ).');
+        return;
+      }
+
+      // Loading
+      btn.disabled  = true;
+      btn.innerHTML = '<span class="spinner"></span>Encurtando...';
+
+      try {
+        // Monta URL da API
+        let apiUrl = DAGD_API + '?url=' + encodeURIComponent(longUrl);
+        if (slug) apiUrl += '&shorturl=' + encodeURIComponent(slug);
+
+        // Chamada direta — da.gd já libera CORS com Access-Control-Allow-Origin: *
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers: { 'Accept': 'text/plain' }
+        });
+
+        const text = (await response.text()).trim();
+
+        // Verifica se a resposta é uma URL encurtada válida
+        if (!text.startsWith('https://da.gd/')) {
+          if (text.toLowerCase().includes('already taken') || text.toLowerCase().includes('in use')) {
+            throw new Error('Esse slug já está em uso. Escolha outro nome.');
+          }
+          if (text.toLowerCase().includes('invalid')) {
+            throw new Error('URL ou slug inválido. Verifique os dados e tente novamente.');
+          }
+          throw new Error(text.length < 200 ? text : 'Não foi possível encurtar. Tente novamente.');
+        }
+
+        // Exibe resultado
+        const linkEl       = document.getElementById('resultLink');
+        linkEl.href        = text;
+        linkEl.textContent = text;
+        resultBox.style.display = 'block';
+
+      } catch (err) {
+        showError(err.message || 'Erro inesperado. Tente novamente.');
+      } finally {
+        btn.disabled  = false;
+        btn.innerHTML = '✂️ Encurtar Link';
+      }
+    }
+
+    function copyLink() {
+      const link = document.getElementById('resultLink').textContent;
+      const btn  = document.getElementById('copyBtn');
+
+      const done = () => {
+        btn.textContent = '✓ Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done));
+      } else {
+        fallbackCopy(link, done);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity  = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); callback(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent   = '⚠️ ' + msg;
+      box.style.display = 'block';
+    }
+
+    function isValidUrl(str) {
+      try {
+        const u = new URL(str);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    // Enter para encurtar
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') shortenUrl();
+    });
+  </script>
+
+</body>
+</html>
